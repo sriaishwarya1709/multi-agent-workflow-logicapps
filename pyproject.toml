@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "member-dispute-workflows"
+version = "0.1.0"
+description = "Synthetic credit-union multi-agent workflows orchestrated by Azure Logic Apps"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.34,<1",
+  "httpx>=0.28,<1",
+  "openai>=1.68,<3",
+  "azure-identity>=1.21,<2",
+  "azure-storage-blob>=12.25,<13",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3,<10", "ruff>=0.11,<1"]
+azure = ["azure-ai-projects>=2.0.0b1,<3"]
+browser = ["playwright>=1.48,<2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

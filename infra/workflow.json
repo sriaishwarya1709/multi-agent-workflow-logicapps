@@ -1,0 +1,138 @@
+{
+  "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "agentBaseUrl": {"type": "String"},
+    "workflowKey": {"type": "SecureString"}
+  },
+  "triggers": {
+    "manual": {
+      "type": "Request",
+      "kind": "Http",
+      "inputs": {
+        "method": "POST",
+        "schema": {
+          "type": "object",
+          "required": ["case_id"],
+          "additionalProperties": false,
+          "properties": {"case_id": {"type": "string", "format": "uuid"}}
+        }
+      },
+      "runtimeConfiguration": {"secureData": {"properties": ["inputs", "outputs"]}}
+    }
+  },
+  "actions": {
+    "Accepted": {
+      "type": "Response",
+      "kind": "Http",
+      "inputs": {"statusCode": 202, "body": {"accepted": true}},
+      "runAfter": {}
+    },
+    "Process_case": {
+      "type": "Scope",
+      "runAfter": {"Accepted": ["Succeeded"]},
+      "actions": {
+        "Investigate": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@{parameters('agentBaseUrl')}/internal/cases/@{triggerBody()['case_id']}/agents/investigation",
+            "headers": {"X-API-Key": "@parameters('workflowKey')"},
+            "retryPolicy": {"type": "exponential", "count": 3, "interval": "PT10S"}
+          },
+          "runtimeConfiguration": {"secureData": {"properties": ["inputs", "outputs"]}},
+          "runAfter": {}
+        },
+        "Check_policy": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@{parameters('agentBaseUrl')}/internal/cases/@{triggerBody()['case_id']}/agents/policy",
+            "headers": {"X-API-Key": "@parameters('workflowKey')"},
+            "retryPolicy": {"type": "exponential", "count": 3, "interval": "PT10S"}
+          },
+          "runtimeConfiguration": {"secureData": {"properties": ["inputs", "outputs"]}},
+          "runAfter": {}
+        },
+        "Synthesize_recommendation": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@{parameters('agentBaseUrl')}/internal/cases/@{triggerBody()['case_id']}/agents/recommendation",
+            "headers": {"X-API-Key": "@parameters('workflowKey')"},
+            "retryPolicy": {"type": "exponential", "count": 3, "interval": "PT10S"}
+          },
+          "runtimeConfiguration": {"secureData": {"properties": ["inputs", "outputs"]}},
+          "runAfter": {"Investigate": ["Succeeded"], "Check_policy": ["Succeeded"]}
+        },
+        "Request_human_approval": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@{parameters('agentBaseUrl')}/internal/cases/@{triggerBody()['case_id']}/request-approval",
+            "headers": {"X-API-Key": "@parameters('workflowKey')"},
+            "retryPolicy": {"type": "exponential", "count": 3, "interval": "PT10S"}
+          },
+          "runtimeConfiguration": {"secureData": {"properties": ["inputs", "outputs"]}},
+          "runAfter": {"Synthesize_recommendation": ["Succeeded"]}
+        },
+        "Wait_for_decision": {
+          "type": "Until",
+          "expression": "@not(equals(body('Read_decision')['status'], 'awaiting_approval'))",
+          "limit": {"count": 200, "timeout": "PT35M"},
+          "operationOptions": "FailWhenLimitsReached",
+          "runAfter": {"Request_human_approval": ["Succeeded"]},
+          "actions": {
+            "Wait_10_seconds": {
+              "type": "Wait",
+              "inputs": {"interval": {"count": 10, "unit": "Second"}},
+              "runAfter": {}
+            },
+            "Read_decision": {
+              "type": "Http",
+              "inputs": {
+                "method": "GET",
+                "uri": "@{parameters('agentBaseUrl')}/internal/cases/@{triggerBody()['case_id']}/status",
+                "headers": {"X-API-Key": "@parameters('workflowKey')"},
+                "retryPolicy": {"type": "exponential", "count": 3, "interval": "PT10S"}
+              },
+              "runtimeConfiguration": {"secureData": {"properties": ["inputs", "outputs"]}},
+              "runAfter": {"Wait_10_seconds": ["Succeeded"]}
+            }
+          }
+        },
+        "Finalize_if_approved": {
+          "type": "Http",
+          "inputs": {
+            "method": "POST",
+            "uri": "@{parameters('agentBaseUrl')}/internal/cases/@{triggerBody()['case_id']}/complete",
+            "headers": {"X-API-Key": "@parameters('workflowKey')"},
+            "retryPolicy": {"type": "exponential", "count": 3, "interval": "PT10S"}
+          },
+          "runtimeConfiguration": {"secureData": {"properties": ["inputs", "outputs"]}},
+          "runAfter": {"Wait_for_decision": ["Succeeded"]}
+        }
+      }
+    },
+    "Record_failure": {
+      "type": "Http",
+      "inputs": {
+        "method": "POST",
+        "uri": "@{parameters('agentBaseUrl')}/internal/cases/@{triggerBody()['case_id']}/fail",
+        "headers": {"X-API-Key": "@parameters('workflowKey')"},
+        "retryPolicy": {"type": "exponential", "count": 3, "interval": "PT10S"}
+      },
+      "runtimeConfiguration": {"secureData": {"properties": ["inputs", "outputs"]}},
+      "runAfter": {"Process_case": ["Failed", "TimedOut", "Skipped"]}
+    },
+    "Terminate_failed_run": {
+      "type": "Terminate",
+      "inputs": {
+        "runStatus": "Failed",
+        "runError": {"code": "CaseWorkflowFailed", "message": "A workflow action failed; inspect run history."}
+      },
+      "runAfter": {"Record_failure": ["Succeeded", "Failed", "TimedOut"]}
+    }
+  },
+  "outputs": {}
+}

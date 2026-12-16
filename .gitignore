@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.pyc
+.env
+.data/
+*.db*
+infra/*.json
+!infra/workflow.json
+!infra/*.parameters.example.json
+.deploy/

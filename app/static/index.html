@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MemberFlow | Agentic Operations</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="logo">M</span> MemberFlow</div>
+    <div class="workspace">CREDIT UNION LAB</div>
+    <div class="nav active">01 &nbsp; Dispute operations</div>
+    <div class="nav">02 &nbsp; Specialist agents</div>
+    <div class="nav">03 &nbsp; Human oversight</div>
+    <div class="sidebar-bottom">
+      <span class="dot"></span> Synthetic data only
+      <p>Synthetic reference implementation.<br>Not a Patelco system or policy.</p>
+    </div>
+  </aside>
+  <main>
+    <header>
+      <div><span class="eyebrow">MULTI-AGENT WORKFLOW</span>
+        <h1>Intelligent work.<br><span>Accountable decisions.</span></h1>
+        <p>Specialist agents collaborate. Your workflow stays in control.</p>
+      </div>
+      <div class="environment"><span class="dot"></span><span id="mode">Connecting...</span></div>
+    </header>
+    <section class="summary-strip">
+      <div><strong>03</strong><span>Specialist agents</span></div>
+      <div><strong>02</strong><span>Parallel investigations</span></div>
+      <div><strong>01</strong><span>Human decision gate</span></div>
+      <div><strong>00</strong><span>Autonomous financial actions</span></div>
+    </section>
+    <div class="layout">
+      <section class="panel intake">
+        <div class="panel-title"><span class="step-number">01</span><h2>Start a member journey</h2></div>
+        <p class="muted">Choose a curated, fictional dispute scenario.</p>
+        <div id="scenarios" class="scenario-list"></div>
+        <details class="credentials">
+          <summary>Access credentials</summary>
+          <label>Operator key<input id="operator-key" type="password" autocomplete="off"></label>
+          <label>Reviewer key<input id="approver-key" type="password" autocomplete="off"></label>
+          <p>Azure only. Keys stay in page memory, never browser storage.</p>
+          <button id="connect" class="secondary">Load scenarios</button>
+        </details>
+        <button id="start" disabled>Run agentic workflow <span>→</span></button>
+        <p class="fineprint">No member data, card numbers, or live banking connections.</p>
+        <div id="case-meta" class="case-meta" hidden></div>
+        <label class="resume">Resume a case by ID
+          <input id="resume-id" placeholder="Paste a previous case UUID" maxlength="36">
+        </label>
+        <button id="resume" class="secondary">Open case</button>
+      </section>
+      <div class="right-column">
+        <section class="panel flow-panel">
+          <div class="panel-title"><span class="step-number">02</span><h2>Orchestration, made visible</h2>
+            <span id="status" class="badge">Ready</span></div>
+          <div class="flow">
+            <div class="node" id="node-intake"><span class="node-icon">01</span><strong>Member intake</strong><small>Validated synthetic request</small></div>
+            <div class="connector">↓</div>
+            <div class="parallel">
+              <div class="node" id="node-investigation"><span class="node-icon">02A</span><strong>Investigation agent</strong><small>Evidence &amp; transaction signals</small></div>
+              <div class="node" id="node-policy"><span class="node-icon">02B</span><strong>Policy agent</strong><small>Grounded in sample policy</small></div>
+            </div>
+            <div class="connector">↓ <span>PARALLEL FAN-OUT / FAN-IN</span></div>
+            <div class="node" id="node-recommendation"><span class="node-icon">03</span><strong>Recommendation agent</strong><small>Synthesis, citations &amp; member message</small></div>
+            <div class="connector">↓</div>
+            <div class="node human" id="node-approval"><span class="node-icon">04</span><strong>Human approval</strong><small>Durable pause. Explicit accountability.</small></div>
+            <div class="connector">↓</div>
+            <div class="node" id="node-complete"><span class="node-icon">05</span><strong>Simulated case update</strong><small>No money movement. No account changes.</small></div>
+          </div>
+        </section>
+        <section class="panel" id="review-panel" hidden>
+          <div class="panel-title"><span class="step-number">03</span><h2>Human decision workspace</h2></div>
+          <p class="muted" id="deadline"></p>
+          <label>Reviewer alias<input id="reviewer" value="Sample Reviewer" maxlength="80"></label>
+          <label>Decision rationale<textarea id="comment" rows="2" maxlength="500" placeholder="Explain the review decision (at least 5 characters)"></textarea></label>
+          <div class="button-row"><button id="approve">Approve simulated handoff</button><button id="reject" class="danger">Reject recommendation</button></div>
+        </section>
+        <section class="panel" id="results-panel" hidden>
+          <div class="panel-title"><h2>Agent findings &amp; evidence</h2><span class="badge">Structured outputs</span></div>
+          <div id="findings"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-title"><h2>Execution journal</h2><span class="live-label">CASE EVENTS</span></div>
+          <div id="error" role="alert" hidden></div>
+          <div id="journal"><p class="empty">Run a scenario to follow the agents, evidence, and human decision.</p></div>
+          <div id="outcome" hidden></div>
+        </section>
+      </div>
+    </div>
+    <footer>Logic Apps owns the process. Agents provide reasoning. People authorize the outcome.</footer>
+  </main>
+</body>
+</html>

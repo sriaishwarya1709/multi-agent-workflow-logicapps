@@ -1,0 +1,13 @@
+{
+  "agentConnections": {
+    "foundry": {
+      "displayName": "MemberFlow Foundry project",
+      "authentication": {"type": "ManagedServiceIdentity"},
+      "endpoint": "@appsetting('FOUNDRY_PROJECT_ENDPOINT')",
+      "resourceId": "@appsetting('FOUNDRY_PROJECT_RESOURCE_ID')",
+      "type": "model"
+    }
+  },
+  "managedApiConnections": {},
+  "serviceProviderConnections": {}
+}
